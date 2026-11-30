@@ -7,7 +7,7 @@ interface Product{
 
 function sellProduct(product: Product, quantity: number): Product {
     if (quantity > product.stock) {
-        throw new Error(`Not enough stock for product ${product.name}`);
+        throw new Error(`Not enough stock for product ${product.sku}`);
     }
     return {
         ...product,
