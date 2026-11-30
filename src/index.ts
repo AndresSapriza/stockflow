@@ -18,11 +18,11 @@ function sellProduct(product: Product, quantity: number): Product {
 try {
   console.log(sellProduct({ sku: "SKU001", name: "Product 1", price: 100, stock: 10 }, 3));
 } catch (error) {
-  console.log((error as Error).message);
+  console.log(error instanceof Error ? error.message : "Unknown error");
 }
 
 try {
   console.log(sellProduct({ sku: "SKU001", name: "Product 1", price: 100, stock: 10 }, 11));
 } catch (error) {
-  console.log((error as Error).message);
+  console.log(error instanceof Error ? error.message : "Unknown error");
 }
