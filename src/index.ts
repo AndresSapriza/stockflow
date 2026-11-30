@@ -1,0 +1,28 @@
+interface Product{
+  sku: string;
+  name: string;
+  price: number;
+  stock: number;
+}
+
+function sellProduct(product: Product, quantity: number): Product {
+    if (quantity > product.stock) {
+        throw new Error(`Not enough stock for product ${product.name}`);
+    }
+    return {
+        ...product,
+        stock: product.stock - quantity
+    };
+}
+
+try {
+  console.log(sellProduct({ sku: "SKU001", name: "Product 1", price: 100, stock: 10 }, 3));
+} catch (error) {
+  console.log((error as Error).message);
+}
+
+try {
+  console.log(sellProduct({ sku: "SKU001", name: "Product 1", price: 100, stock: 10 }, 11));
+} catch (error) {
+  console.log((error as Error).message);
+}
