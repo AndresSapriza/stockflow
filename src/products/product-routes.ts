@@ -21,3 +21,8 @@ productRouter.post("/", (req, res) => {
   const product = service.createProduct(result.product);
   res.status(201).location(`/products/${product.sku}`).json(product);
 });
+
+productRouter.delete("/:sku", (req, res) => {
+  service.deleteProduct(req.params.sku);
+  res.status(204).end();
+});

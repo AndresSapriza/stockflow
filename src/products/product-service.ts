@@ -27,3 +27,13 @@ export function createProduct(product: Product): Product {
   repository.insert(product);
   return product;
 }
+
+export function deleteProduct(sku: string): void {
+  if (!repository.findBySku(sku)) {
+    throw new NotFoundError(
+      "PRODUCT_NOT_FOUND",
+      `Product with SKU ${sku} not found`,
+    );
+  }
+  repository.remove(sku);
+}
