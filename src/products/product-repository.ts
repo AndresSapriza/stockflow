@@ -17,9 +17,12 @@ export function insert(product: Product): void {
   products.push(product);
 }
 
-export function remove(sku: string): void {
+export function remove(sku: string): boolean {
   const index = products.findIndex((p) => p.sku === sku);
-  if (index !== -1) {
-    products.splice(index, 1);
+  if (index === -1) {
+    return false;
   }
+
+  products.splice(index, 1);
+  return true;
 }

@@ -29,11 +29,12 @@ export function createProduct(product: Product): Product {
 }
 
 export function deleteProduct(sku: string): void {
-  if (!repository.findBySku(sku)) {
+  const wasRemoved = repository.remove(sku);
+
+  if (!wasRemoved) {
     throw new NotFoundError(
       "PRODUCT_NOT_FOUND",
       `Product with SKU ${sku} not found`,
     );
   }
-  repository.remove(sku);
 }
