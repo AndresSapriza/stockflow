@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { ValidationError } from "../errors.js";
 import * as service from "./product-service.js";
-import { parseProduct } from "./product-validation.js";
+import { productSchema } from "./product.js";
 
 export const productRouter = Router();
 
@@ -14,11 +14,20 @@ productRouter.get("/:sku", (req, res) => {
 });
 
 productRouter.post("/", (req, res) => {
-  const result = parseProduct(req.body);
-  if (!result.ok) {
-    throw new ValidationError("INVALID_PRODUCT", result.message);
+  const result = productSchema.safeParse(req.body);
+  if (!result.success) {
+    const details = result.error.issues.map((issue) => ({
+      path: issue.path.join("."),
+      message: issue.message,
+    }));
+    throw new ValidationError(
+      "INVALID_PRODUCT",
+      "Product data is invalid",
+      details,
+    );
   }
-  const product = service.createProduct(result.product);
+
+  const product = service.createProduct(result.data);
   res.status(201).location(`/products/${product.sku}`).json(product);
 });
 
