@@ -14,3 +14,12 @@ export const productSchema = z.object({
 });
 
 export type Product = z.infer<typeof productSchema>;
+
+export const productUpdateSchema = productSchema
+  .omit({ sku: true })
+  .partial()
+  .refine((changes) => Object.keys(changes).length > 0, {
+    message: "Send at least one field to update",
+  });
+
+export type ProductUpdate = z.infer<typeof productUpdateSchema>;

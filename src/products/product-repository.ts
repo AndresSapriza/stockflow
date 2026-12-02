@@ -1,4 +1,4 @@
-import type { Product } from "./product.js";
+import type { Product, ProductUpdate } from "./product.js";
 
 const products: Product[] = [
   { sku: "SKU001", name: "Coffee 500g", priceCents: 45000 },
@@ -25,4 +25,18 @@ export function remove(sku: string): boolean {
 
   products.splice(index, 1);
   return true;
+}
+
+export function update(
+  sku: string,
+  changes: ProductUpdate,
+): Product | undefined {
+  const index = products.findIndex((p) => p.sku === sku);
+  const current = products[index];
+  if (!current) {
+    return undefined;
+  }
+  const updated = { ...current, ...changes };
+  products[index] = updated;
+  return updated;
 }
