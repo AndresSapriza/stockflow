@@ -5,7 +5,10 @@
     "correctness": "error",
     "suspicious": "warn"
   },
-  "rules": {},
+  "rules": {
+    "no-unused-expressions": "error",
+    "eqeqeq": "error"
+  },
   "env": {
     "builtin": true
   }
