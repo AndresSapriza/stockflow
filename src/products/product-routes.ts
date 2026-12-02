@@ -1,7 +1,7 @@
 import { Router } from "express";
-import { ValidationError } from "../errors.js";
+import { parseOrThrow } from "../validation.js";
 import * as service from "./product-service.js";
-import { productSchema } from "./product.js";
+import { productSchema, skuSchema } from "./product.js";
 
 export const productRouter = Router();
 
@@ -10,28 +10,34 @@ productRouter.get("/", (_req, res) => {
 });
 
 productRouter.get("/:sku", (req, res) => {
-  res.json(service.getProduct(req.params.sku));
+  const sku = parseOrThrow(
+    skuSchema,
+    req.params.sku,
+    "INVALID_SKU",
+    "SKU is invalid",
+  );
+  res.json(service.getProduct(sku));
 });
 
 productRouter.post("/", (req, res) => {
-  const result = productSchema.safeParse(req.body);
-  if (!result.success) {
-    const details = result.error.issues.map((issue) => ({
-      path: issue.path.join("."),
-      message: issue.message,
-    }));
-    throw new ValidationError(
-      "INVALID_PRODUCT",
-      "Product data is invalid",
-      details,
-    );
-  }
+  const newProduct = parseOrThrow(
+    productSchema,
+    req.body,
+    "INVALID_PRODUCT",
+    "Product data is invalid",
+  );
 
-  const product = service.createProduct(result.data);
+  const product = service.createProduct(newProduct);
   res.status(201).location(`/products/${product.sku}`).json(product);
 });
 
 productRouter.delete("/:sku", (req, res) => {
-  service.deleteProduct(req.params.sku);
+  const sku = parseOrThrow(
+    skuSchema,
+    req.params.sku,
+    "INVALID_SKU",
+    "SKU is invalid",
+  );
+  service.deleteProduct(sku);
   res.status(204).end();
 });
