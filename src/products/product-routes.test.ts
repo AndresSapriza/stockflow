@@ -1,8 +1,22 @@
 import request from "supertest";
-import { describe, it, expect } from "vitest";
+import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { createApp } from "../app.js";
+import { pool } from "../db.js";
 
 const app = createApp();
+
+beforeEach(async () => {
+  await pool.query("TRUNCATE products RESTART IDENTITY");
+  await pool.query(
+    `INSERT INTO products (sku, name, price_cents)
+     VALUES ('SKU001', 'Coffee 500g', 45000),
+            ('SKU002', 'Milk 1L', 4500)`,
+  );
+});
+
+afterAll(async () => {
+  await pool.end();
+});
 
 describe("GET /products/:sku", () => {
   it("returns the product when it exists", async () => {
