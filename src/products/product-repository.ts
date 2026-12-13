@@ -1,42 +1,59 @@
+import { pool } from "../db.js";
 import type { Product, ProductUpdate } from "./product.js";
 
-const products: Product[] = [
-  { sku: "SKU001", name: "Coffee 500g", priceCents: 45000 },
-  { sku: "SKU002", name: "Milk 1L", priceCents: 4500 },
-];
+type ProductRow = {
+  sku: string;
+  name: string;
+  price_cents: number;
+};
 
-export function findAll(): Product[] {
-  return products;
+function toProduct(row: ProductRow): Product {
+  return { sku: row.sku, name: row.name, priceCents: row.price_cents };
+}
+export async function findAll(): Promise<Product[]> {
+  const { rows } = await pool.query<ProductRow>(
+    "SELECT sku, name, price_cents FROM products ORDER BY sku",
+  );
+  return rows.map(toProduct);
 }
 
-export function findBySku(sku: string): Product | undefined {
-  return products.find((p) => p.sku === sku);
+export async function findBySku(sku: string): Promise<Product | undefined> {
+  const { rows } = await pool.query<ProductRow>(
+    "SELECT sku, name, price_cents FROM products WHERE sku = $1",
+    [sku],
+  );
+  const row = rows[0];
+  return row ? toProduct(row) : undefined;
+}
+export async function insert(product: Product): Promise<Product | undefined> {
+  const { rows } = await pool.query<ProductRow>(
+    `INSERT INTO products (sku, name, price_cents)
+     VALUES ($1, $2, $3)
+     ON CONFLICT (sku) DO NOTHING
+     RETURNING sku, name, price_cents`,
+    [product.sku, product.name, product.priceCents],
+  );
+  const row = rows[0];
+  return row ? toProduct(row) : undefined;
 }
 
-export function insert(product: Product): void {
-  products.push(product);
+export async function remove(sku: string): Promise<boolean> {
+  const result = await pool.query("DELETE FROM products WHERE sku = $1", [sku]);
+  return result.rowCount === 1;
 }
 
-export function remove(sku: string): boolean {
-  const index = products.findIndex((p) => p.sku === sku);
-  if (index === -1) {
-    return false;
-  }
-
-  products.splice(index, 1);
-  return true;
-}
-
-export function update(
+export async function update(
   sku: string,
   changes: ProductUpdate,
-): Product | undefined {
-  const index = products.findIndex((p) => p.sku === sku);
-  const current = products[index];
-  if (!current) {
-    return undefined;
-  }
-  const updated = { ...current, ...changes };
-  products[index] = updated;
-  return updated;
+): Promise<Product | undefined> {
+  const { rows } = await pool.query<ProductRow>(
+    `UPDATE products
+     SET name = COALESCE($2, name),
+         price_cents = COALESCE($3, price_cents)
+     WHERE sku = $1
+     RETURNING sku, name, price_cents`,
+    [sku, changes.name ?? null, changes.priceCents ?? null],
+  );
+  const row = rows[0];
+  return row ? toProduct(row) : undefined;
 }
