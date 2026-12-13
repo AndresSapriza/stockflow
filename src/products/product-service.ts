@@ -2,36 +2,39 @@ import { DuplicateSkuError, ProductNotFoundError } from "./product-errors.js";
 import type { Product, ProductUpdate } from "./product.js";
 import * as repository from "./product-repository.js";
 
-export function listProducts(): Product[] {
+export async function listProducts(): Promise<Product[]> {
   return repository.findAll();
 }
 
-export function getProduct(sku: string): Product {
-  const product = repository.findBySku(sku);
+export async function getProduct(sku: string): Promise<Product> {
+  const product = await repository.findBySku(sku);
   if (!product) {
     throw new ProductNotFoundError(sku);
   }
   return product;
 }
 
-export function createProduct(product: Product): Product {
-  if (repository.findBySku(product.sku)) {
+export async function createProduct(product: Product): Promise<Product> {
+  const created = await repository.insert(product);
+  if (!created) {
     throw new DuplicateSkuError(product.sku);
   }
-  repository.insert(product);
-  return product;
+  return created;
 }
 
-export function deleteProduct(sku: string): void {
-  const wasRemoved = repository.remove(sku);
+export async function deleteProduct(sku: string): Promise<void> {
+  const wasRemoved = await repository.remove(sku);
 
   if (!wasRemoved) {
     throw new ProductNotFoundError(sku);
   }
 }
 
-export function updateProduct(sku: string, changes: ProductUpdate): Product {
-  const updated = repository.update(sku, changes);
+export async function updateProduct(
+  sku: string,
+  changes: ProductUpdate,
+): Promise<Product> {
+  const updated = await repository.update(sku, changes);
 
   if (!updated) {
     throw new ProductNotFoundError(sku);

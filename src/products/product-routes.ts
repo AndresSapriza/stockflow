@@ -5,21 +5,21 @@ import { productSchema, productUpdateSchema, skuSchema } from "./product.js";
 
 export const productRouter = Router();
 
-productRouter.get("/", (_req, res) => {
-  res.json(service.listProducts());
+productRouter.get("/", async (_req, res) => {
+  res.json(await service.listProducts());
 });
 
-productRouter.get("/:sku", (req, res) => {
+productRouter.get("/:sku", async (req, res) => {
   const sku = parseOrThrow(
     skuSchema,
     req.params.sku,
     "INVALID_SKU",
     "SKU is invalid",
   );
-  res.json(service.getProduct(sku));
+  res.json(await service.getProduct(sku));
 });
 
-productRouter.post("/", (req, res) => {
+productRouter.post("/", async (req, res) => {
   const newProduct = parseOrThrow(
     productSchema,
     req.body,
@@ -27,22 +27,22 @@ productRouter.post("/", (req, res) => {
     "Product data is invalid",
   );
 
-  const product = service.createProduct(newProduct);
+  const product = await service.createProduct(newProduct);
   res.status(201).location(`/products/${product.sku}`).json(product);
 });
 
-productRouter.delete("/:sku", (req, res) => {
+productRouter.delete("/:sku", async (req, res) => {
   const sku = parseOrThrow(
     skuSchema,
     req.params.sku,
     "INVALID_SKU",
     "SKU is invalid",
   );
-  service.deleteProduct(sku);
+  await service.deleteProduct(sku);
   res.status(204).end();
 });
 
-productRouter.patch("/:sku", (req, res) => {
+productRouter.patch("/:sku", async (req, res) => {
   const sku = parseOrThrow(
     skuSchema,
     req.params.sku,
@@ -55,5 +55,5 @@ productRouter.patch("/:sku", (req, res) => {
     "INVALID_PRODUCT",
     "Product data is invalid",
   );
-  res.json(service.updateProduct(sku, changes));
+  res.json(await service.updateProduct(sku, changes));
 });

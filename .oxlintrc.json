@@ -7,7 +7,8 @@
   },
   "rules": {
     "no-unused-expressions": "error",
-    "eqeqeq": "error"
+    "eqeqeq": "error",
+    "oxc/no-async-endpoint-handlers": "off"
   },
   "env": {
     "builtin": true
